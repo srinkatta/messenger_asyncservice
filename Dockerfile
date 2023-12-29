@@ -4,12 +4,14 @@
 FROM python:3.11
 ENV PYTHONUNBUFFERED=1
 
+# Installing Poetry
+curl -sSL https://install.python-poetry.org | python3 -
 
 # copy source and install dependencies
 WORKDIR /code
 COPY . /code/
-RUN pip install --upgrade pip
-RUN pip install -r requirements.txt
+poetry install
+
 #RUN pre-commit install
 
 # Create and copy the entrypoint script
