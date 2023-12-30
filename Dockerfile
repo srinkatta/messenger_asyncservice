@@ -10,7 +10,7 @@ RUN curl -sSL https://install.python-poetry.org | python3 -
 # copy source and install dependencies
 WORKDIR /code
 COPY . /code/
-RUN poetry install
+RUN /root/.local/bin/poetry install
 
 #RUN pre-commit install
 
