@@ -5,12 +5,12 @@ FROM python:3.11
 ENV PYTHONUNBUFFERED=1
 
 # Installing Poetry
-curl -sSL https://install.python-poetry.org | python3 -
+RUN curl -sSL https://install.python-poetry.org | python3 -
 
 # copy source and install dependencies
 WORKDIR /code
 COPY . /code/
-poetry install
+RUN poetry install
 
 #RUN pre-commit install
 
