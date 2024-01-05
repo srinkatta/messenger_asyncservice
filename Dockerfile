@@ -12,6 +12,8 @@ WORKDIR /code
 COPY . /code/
 RUN /root/.local/bin/poetry install
 
+RUN source /root/.cache/pypoetry/virtualenvs/bin/activate
+
 #RUN pre-commit install
 
 # Create and copy the entrypoint script
