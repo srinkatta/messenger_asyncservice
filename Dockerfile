@@ -6,13 +6,13 @@ ENV PYTHONUNBUFFERED=1
 
 # Installing Poetry
 RUN curl -sSL https://install.python-poetry.org | python3 -
-
+RUN /root/.local/bin/poetry config virtualenvs.create false
 # copy source and install dependencies
 WORKDIR /code
 COPY . /code/
 RUN /root/.local/bin/poetry install
 
-RUN . /root/.cache/pypoetry/virtualenvs/aapoon-event-process-service-MATOk_fk-py3.11/bin/activate
+RUN /root/.local/bin/poetry env list
 
 #RUN pre-commit install
 
