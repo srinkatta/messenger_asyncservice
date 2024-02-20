@@ -11,7 +11,7 @@ urlpatterns = [
     path("api/events/", include(router_urlpatterns)),
     path("api/events/admin/", admin.site.urls),
     path("api-auth/", include("rest_framework.urls")),
-    path("api/events/silk/", include("silk.urls", namespace="silk")),
+    #path("api/events/silk/", include("silk.urls", namespace="silk")),
     path("api/events/schema/", SpectacularAPIView.as_view(), name="schema"),
     # Optional UI:
     path(
