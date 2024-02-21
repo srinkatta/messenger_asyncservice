@@ -996,14 +996,3 @@ dev = ["black (>=19.3b0)", "pytest (>=4.6.2)"]
 lock-version = "2.0"
 python-versions = "^3.11"
 content-hash = "ca658702555a7630c1a4cf9d62966340c9dc045dfe056581764a6703ba85b7b4"
-
-[[package]]
-python = "^3.12" # Specify the Python version you're targeting
-drf-spectacular = "0.27.0" # The specific version of drf-spectacular you want to use
-
-[package.extras]
-pytest = "^5.2" # Example of a development dependency
-
-[build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
