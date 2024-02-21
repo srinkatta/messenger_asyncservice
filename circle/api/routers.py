@@ -5,7 +5,6 @@ from circle.api.viewsets import (
     CircleHierarchyTransferAPIView,
     SendMessageEvent, 
     SendMessageHierarchyCircles,
-    SendMessage_hierarchy_sync
 
     
     )

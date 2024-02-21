@@ -167,3 +167,29 @@ EVENT_BUS_NAME = os.environ["EVENT_BUS_NAME"]
 HIERARCHY_EVENT_AWS_SOURCE = os.environ["HIERARCHY_EVENT_AWS_SOURCE"]
 
 CIRCLE_TO_ADDRESS = os.environ["CIRCLE_TO_ADDRESS"]
+
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '%(asctime)s [%(levelname)s] %(message)s'
+        },
+    },
+    'handlers': {
+        'file': {
+            'level': 'INFO',  
+            'class': 'logging.FileHandler',
+            'filename': os.path.join(BASE_DIR, 'django.log'),  
+            'formatter': 'verbose',  
+        },
+    },
+    'loggers': {
+        '': {  
+            'handlers': ['file'],
+            'level': 'INFO',  
+            'propagate': False,
+        },
+    },
+}
