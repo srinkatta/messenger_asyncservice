@@ -5,14 +5,19 @@ FROM python:3.11
 ENV PYTHONUNBUFFERED=1
 
 # Installing Poetry
-RUN curl -sSL https://install.python-poetry.org | python3 -
-RUN /root/.local/bin/poetry config virtualenvs.create false
-# copy source and install dependencies
+# RUN curl -sSL https://install.python-poetry.org | python3 -
+# RUN /root/.local/bin/poetry config virtualenvs.create false
+# # copy source and install dependencies
+# WORKDIR /code
+# COPY . /code/
+# RUN /root/.local/bin/poetry install
+
+# RUN /root/.local/bin/poetry env list
+
 WORKDIR /code
 COPY . /code/
-RUN /root/.local/bin/poetry install
-
-RUN /root/.local/bin/poetry env list
+RUN pip install --upgrade pip
+RUN pip install -r requirements.txt
 
 #RUN pre-commit install
 
