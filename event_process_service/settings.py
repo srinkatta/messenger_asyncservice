@@ -42,14 +42,15 @@ INSTALLED_APPS = [
     "mptt",
     "rest_framework",
     "rest_framework_api_key",
-    "silk",
+    #"silk",
     "drf_spectacular",
     # Custom Apps
     "circle",
+    "adrf",
 ]
 
 MIDDLEWARE = [
-    "silk.middleware.SilkyMiddleware",
+    #"silk.middleware.SilkyMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -78,6 +79,7 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = "event_process_service.wsgi.application"
+ASGI_APPLICATION = "event_process_service.asgi.application"
 
 
 # Database
@@ -157,3 +159,11 @@ XMPP_SERVER_URL = f"https://{XMPP_HOST}:{XMPP_PORT}/"
 # User Service Config
 USER_MICROSERVICE_URL = os.environ["USER_MICROSERVICE_URL"]
 USER_MICROSERVICE_API_KEY = os.environ["USER_MICROSERVICE_API_KEY"]
+HIERARCHY_EVENT_AWS_DETAIL_TYPE = os.environ["HIERARCHY_EVENT_AWS_DETAIL_TYPE"]
+EVENT_CONTACT_AWS_ACCESS_KEY_ID = os.environ["EVENT_CONTACT_AWS_ACCESS_KEY_ID"]
+EVENT_CONTACT_AWS_SECRET_KEY_ID = os.environ["EVENT_CONTACT_AWS_SECRET_KEY_ID"]
+EVENT_AWS_REGION = os.environ["EVENT_AWS_REGION"]
+EVENT_BUS_NAME = os.environ["EVENT_BUS_NAME"]
+HIERARCHY_EVENT_AWS_SOURCE = os.environ["HIERARCHY_EVENT_AWS_SOURCE"]
+
+CIRCLE_TO_ADDRESS = os.environ["CIRCLE_TO_ADDRESS"]

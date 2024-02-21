@@ -106,6 +106,13 @@ class Circle(BaseTimeStampedModel, MPTTModel):
     sub_circle_count = models.IntegerField(default=0)
     gensis_circle_id = models.IntegerField(default=0)
     app_id = models.BooleanField(default=False)
+    level_1 = models.IntegerField(null=True)
+    level_2 = models.IntegerField(null=True)
+    level_3 = models.IntegerField(null=True)
+    level_4 = models.IntegerField(null=True)
+    level_5 = models.IntegerField(null=True)
+    level_6 = models.IntegerField(null=True)
+    level_7 = models.IntegerField(null=True)
 
     owner_id = models.CharField(max_length=255, null=True, blank=True, db_index=True)
 
@@ -133,7 +140,15 @@ class Circle(BaseTimeStampedModel, MPTTModel):
 
     def get_parent_circles(self):
         return self.get_ancestors(include_self=True)
-
+    university = models.CharField(max_length=255, null=True, blank=True, db_index=True)
+    college = models.CharField(max_length=255, null=True, blank=True, db_index=True)
+    program = models.CharField(max_length=255, null=True, blank=True, db_index=True)
+    stream = models.CharField(max_length=255, null=True, blank=True, db_index=True)
+    department = models.CharField(max_length=255, null=True, blank=True, db_index=True)
+    specialization = models.CharField(max_length=255, null=True, blank=True, db_index=True)
+    category = models.CharField(
+        max_length=255, default="education", null=True, blank=True, db_index=True
+    )
 
 class CircleRole(BaseTimeStampedModel):
     """
