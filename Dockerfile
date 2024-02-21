@@ -10,6 +10,7 @@ RUN /root/.local/bin/poetry config virtualenvs.create false
 # copy source and install dependencies
 WORKDIR /code
 COPY . /code/
+RUN /root/.local/bin/poetry update adrf
 RUN /root/.local/bin/poetry install
 
 RUN /root/.local/bin/poetry env list
