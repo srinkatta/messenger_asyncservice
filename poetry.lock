@@ -301,14 +301,6 @@ django-js-asset = "*"
 [package.extras]
 tests = ["coverage[toml]", "mock-django"]
 
-
-
-[package.dependencies]
-autopep8 = "*"
-Django = ">=3.2"
-gprof2dot = ">=2017.09.19"
-sqlparse = "*"
-
 [[package]]
 name = "djangorestframework"
 version = "3.14.0"
