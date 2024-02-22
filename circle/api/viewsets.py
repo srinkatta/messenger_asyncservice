@@ -275,7 +275,7 @@ class SendMessageHierarchyCircles(APIView):
         return xml_string
 
     async def send_message_to_circle(self,session, payload):
-        url = "{}{}".format(settings.XMPP_SERVER_URL, "api/send_message/")
+        url = "{}{}".format(settings.XMPP_SERVER_URL, "api/send_stanza/")
         print(url)
         print(settings.XMPP_AUTHORIZATION)
         print(json.dumps(payload))
@@ -303,7 +303,7 @@ class SendMessageHierarchyCircles(APIView):
             async with aiohttp.ClientSession() as session:
                 tasks = []
                 for circle in circles:
-                    generate_id = self.generate_random_string(6)
+                    generate_id = self.generate_random_string(12)
                     circle_room_id = str(circle.room_id)+settings.CIRCLE_TO_ADDRESS
                     id = generate_id
                     updated_keys = {
@@ -313,11 +313,11 @@ class SendMessageHierarchyCircles(APIView):
                     updated_subject = self.update_xml_attributes(subject, updated_keys)
 
                     payload = {
-                        "subject":updated_subject,
+                        "stanza":updated_subject,
                         "from": sender,
                         "to": circle_room_id,
-                        "type": type,
-                        "body": body
+                        # "type": type,
+                        # "body": body
                     }
                     print(payload)
                     tasks.append(self.send_message_to_circle(session,payload))
