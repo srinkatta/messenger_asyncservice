@@ -198,7 +198,7 @@ class SendMessageHierarchyCircles(APIView):
         return xml_string
 
     async def send_message_to_circle(self,session, payload):
-        url = "{}{}".format(settings.XMPP_SERVER_URL, "api/send_message/")
+        url = "{}{}".format(settings.XMPP_SERVER_URL, "api/send_stanza/")
         print(url)
         print(settings.XMPP_AUTHORIZATION)
         print(json.dumps(payload))
@@ -241,8 +241,8 @@ class SendMessageHierarchyCircles(APIView):
                         "stanza":updated_subject,
                         "from": sender,
                         "to": circle_room_id,
-                        "type": type,
-                        "body": body
+                        # "type": type,
+                        # "body": body
                     }
                     tasks.append(self.send_message_to_circle(session,payload))
                     logger.info("async tasks appending")
