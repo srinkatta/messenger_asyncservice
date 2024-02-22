@@ -20,8 +20,7 @@ from datetime import datetime, timezone
 from event_process_service import settings
 from django.http import JsonResponse
 import xml.etree.ElementTree as ET
-import random
-import string
+import uuid
 import re
 import requests
 from django.db.models import Q
@@ -183,11 +182,14 @@ class SendMessageHierarchyCircles(APIView):
         except Exception as e:
             logger.error(f"error in Fecthing circles:")
             return JsonResponse({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-            
+    
+    
 
-    def generate_random_string(self, length):
-        characters = string.ascii_letters + string.digits
-        return ''.join(random.choice(characters) for _ in range(length))
+    def generate_random_string(self):
+        generated_uuid = uuid.uuid4()
+        uuid_string = str(generated_uuid)
+        uuid_32_characters = uuid_string[:32]
+        return uuid_32_characters
 
     def update_xml_attributes(self, xml_string, attribute_updates):
         for attribute, new_value in attribute_updates.items():
@@ -211,8 +213,6 @@ class SendMessageHierarchyCircles(APIView):
             logger.error(f"Error sending message: {e}")
             print(f"Error sending message: {e}")
             
-
-
     async def process_messages(self, request):
         try:
             body = request.data.get('detail').get('body')
@@ -228,7 +228,7 @@ class SendMessageHierarchyCircles(APIView):
             async with aiohttp.ClientSession() as session:
                 tasks = []
                 for circle in circles:
-                    generate_id = self.generate_random_string(8)
+                    generate_id = self.generate_random_string()
                     circle_room_id = str(circle.room_id)+settings.CIRCLE_TO_ADDRESS
                     id = generate_id
                     updated_keys = {
@@ -238,13 +238,12 @@ class SendMessageHierarchyCircles(APIView):
                     updated_subject = self.update_xml_attributes(subject, updated_keys)
                     logger.info("update to and id keys")
                     payload = {
-                        "subject":updated_subject,
+                        "stanza":updated_subject,
                         "from": sender,
                         "to": circle_room_id,
                         "type": type,
                         "body": body
                     }
-                    print(payload)
                     tasks.append(self.send_message_to_circle(session,payload))
                     logger.info("async tasks appending")
                 await asyncio.gather(*tasks)
