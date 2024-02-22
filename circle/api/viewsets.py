@@ -202,6 +202,16 @@ class SendMessage_hierarchy_sync(APIView):
             circle = request.data.get('circle_id')
             type = 'groupchat'
             subject = request.data.get('subject')
+            print(request.data.get('detail').get('jid'))
+            print(gensis_id = request.data.get('gensis_circle_id'))
+            print(request.data.get('level'))
+            print(request.data.get('jid'))
+            print(request.data.get('to'))
+            print(request.data.get('circle_id'))
+            print(request.data.get('subject'))
+            print(gensis_id)
+            print(circle)
+            print(level)
             circles =  self.fetch_circles(gensis_id,level,circle)
             for circle in circles:
                 generate_id = self.generate_random_string(6)
