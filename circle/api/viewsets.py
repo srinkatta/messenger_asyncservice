@@ -253,6 +253,7 @@ class SendMessageHierarchyCircles(APIView):
         try:
             circles_query = Circle.objects.filter(gensis_circle_id = genesis_circle_id).exclude(id= circle_id)
             if level == 'all':
+                print('All')
                 circles_query = circles_query.filter(gensis_circle_id=genesis_circle_id)
             elif level == '1':
                 circles_query = circles_query.filter(Q(gensis_circle_id=genesis_circle_id) & (~Q(university='') & Q(university__isnull=False)))
@@ -301,7 +302,7 @@ class SendMessageHierarchyCircles(APIView):
     async def process_messages(self, request):
         try:
             body = request.data.get('detail').get('jid')
-            gensis_id = request.data.get('detail').get('gensis_circle_id')
+            gensis_id = request.data.get('detail').get('gensis_id')
             level = request.data.get('detail').get('level')
             sender = request.data.get('detail').get('jid')
             to = request.data.get('detail').get('to')
@@ -310,7 +311,7 @@ class SendMessageHierarchyCircles(APIView):
             subject = request.data.get('detail').get('subject')
             print(request.data)
             print(request.data.get('detail').get('jid'))
-            print(request.data.get('detail').get('gensis_circle_id'))
+            print(request.data.get('detail').get('gensis_id'))
             print(request.data.get('detail').get('level'))
             print(request.data.get('detail').get('to'))
             print(request.data.get('detail').get('circle_id'))
