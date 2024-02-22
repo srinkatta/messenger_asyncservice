@@ -309,6 +309,12 @@ class SendMessageHierarchyCircles(APIView):
             type = 'groupchat'
             subject = request.data.get('detail').get('subject')
             print(request.data)
+            print(request.data.get('detail').get('jid'))
+            print(request.data.get('detail').get('gensis_circle_id'))
+            print(request.data.get('detail').get('level'))
+            print(request.data.get('detail').get('to'))
+            print(request.data.get('detail').get('circle_id'))
+            print(request.data.get('detail').get('subject'))
             circles =  await self.fetch_circles(gensis_id,level,circle_id)
             async with aiohttp.ClientSession() as session:
                 tasks = []
