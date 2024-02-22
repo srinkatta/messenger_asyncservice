@@ -127,6 +127,8 @@ class SendMessageEvent(APIView):
 
                                   )
             fmt = "%Y-%m-%dT%H:%M:%SZ"
+            logger.info(json.dumps(event_payload))
+            print(json.dumps(event_payload))
             response = client.put_events(
                 Entries=[
                     {
@@ -138,6 +140,7 @@ class SendMessageEvent(APIView):
                     }
                 ]
             )
+            print(response)
             if response['FailedEntryCount'] == 0:
                 return Response({'message': 'Event registered successfully'}, status=status.HTTP_200_OK)
             else:
@@ -155,21 +158,30 @@ class SendMessageHierarchyCircles(APIView):
 
     async def fetch_circles(self, genesis_circle_id=None, level=None,circle_id=None):
         try:
+            print("Enetered Fetch Circles")
             circles_query = Circle.objects.filter(gensis_circle_id = genesis_circle_id).exclude(id= circle_id)
             if level == 'all':
+                print("Level All")
                 circles_query = circles_query.filter(gensis_circle_id=genesis_circle_id)
             elif level == '1':
+                print("Level 1")
                 circles_query = circles_query.filter(Q(gensis_circle_id=genesis_circle_id) & (~Q(university='') & Q(university__isnull=False)))
             elif level == '2':
+                print("Level 2")
                 circles_query = circles_query.filter(Q(gensis_circle_id=genesis_circle_id) & (~Q(stream='') & Q(stream__isnull=False)))
             elif level == '3':
+                print("Level 3")
                 circles_query = circles_query.filter(Q(gensis_circle_id=genesis_circle_id) & (~Q(college='') & Q(college__isnull=False)))
             elif level == '4':
+                print("Level 4")
                 circles_query = circles_query.filter(Q(gensis_circle_id=genesis_circle_id) & (~Q(department='') & Q(department__isnull=False)))
             elif level == '5':
+                print("Level 5")
                 circles_query = circles_query.filter(Q(gensis_circle_id=genesis_circle_id) & (~Q(program='') & Q(program__isnull=False)))
             elif level == '6':
+                print("Level 6")
                 circles_query = circles_query.filter(Q(gensis_circle_id=genesis_circle_id) & (~Q(specialization='') & Q(specialization__isnull=False)))
+            print(len(circles_query))
             circles = await asyncio.to_thread(list, circles_query)
             return circles
         except Exception as e:
@@ -190,9 +202,15 @@ class SendMessageHierarchyCircles(APIView):
     async def send_message_to_circle(self,session, payload):
         url = "{}{}".format(settings.XMPP_SERVER_URL, "api/send_message/")
         try:
+            print("Entered Send Message to Circle")
+            print(json.dumps(payload))
+            print(settings.XMPP_AUTHORIZATION)
+            print(url)
             async with session.post(url, data=json.dumps(payload), headers={"content-type": "application/json","Authorization": settings.XMPP_AUTHORIZATION}) as response:
                 if response.status == 200:
                     logger.info("Sending messages")
+                    print("Sending messages")
+                    print(response.text())
                     return await response.text()
                 else:
                     print(f"Failed to send message to room {payload['to']}. Status code: {response.status}")
