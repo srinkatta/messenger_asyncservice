@@ -239,6 +239,7 @@ class SendMessageHierarchyCircles(APIView):
     permission_classes = [HasAPIKey]
 
     async def fetch_circles(self, genesis_circle_id=None, level=None,circle_id=None):
+        print("Fetch Circles")
         try:
             circles_query = Circle.objects.filter(gensis_circle_id = genesis_circle_id).exclude(id= circle_id)
             if level == 'all':
@@ -256,6 +257,7 @@ class SendMessageHierarchyCircles(APIView):
             elif level == '6':
                 circles_query = circles_query.filter(Q(gensis_circle_id=genesis_circle_id) & (~Q(specialization='') & Q(specialization__isnull=False)))
             circles = await asyncio.to_thread(list, circles_query)
+            print(len(circles))
             return circles
         except Exception as e:
             return JsonResponse({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
@@ -273,9 +275,13 @@ class SendMessageHierarchyCircles(APIView):
 
     async def send_message_to_circle(self,session, payload):
         url = "{}{}".format(settings.XMPP_SERVER_URL, "api/send_message/")
+        print(url)
+        print(settings.XMPP_AUTHORIZATION)
+        print(json.dumps(payload))
         try:
             async with session.post(url, data=json.dumps(payload), headers={"content-type": "application/json","Authorization": settings.XMPP_AUTHORIZATION}) as response:
                 if response.status == 200:
+                    print(response.text())
                     return await response.text()
                 else:
                     print(f"Failed to send message to room {payload['to']}. Status code: {response.status}")
@@ -292,6 +298,7 @@ class SendMessageHierarchyCircles(APIView):
             circle_id = request.data.get('circle_id')
             type = 'groupchat'
             subject = request.data.get('subject')
+            print(request.data)
             circles =  await self.fetch_circles(gensis_id,level,circle_id)
             async with aiohttp.ClientSession() as session:
                 tasks = []
@@ -312,6 +319,7 @@ class SendMessageHierarchyCircles(APIView):
                         "type": type,
                         "body": body
                     }
+                    print(payload)
                     tasks.append(self.send_message_to_circle(session,payload))
                 await asyncio.gather(*tasks)
             return JsonResponse({'message': 'Messages sent successfully'}, status=status.HTTP_200_OK)
