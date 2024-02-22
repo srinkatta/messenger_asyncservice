@@ -202,16 +202,6 @@ class SendMessage_hierarchy_sync(APIView):
             circle = request.data.get('circle_id')
             type = 'groupchat'
             subject = request.data.get('subject')
-            print(request.data.get('detail').get('jid'))
-            print(gensis_id = request.data.get('gensis_circle_id'))
-            print(request.data.get('level'))
-            print(request.data.get('jid'))
-            print(request.data.get('to'))
-            print(request.data.get('circle_id'))
-            print(request.data.get('subject'))
-            print(gensis_id)
-            print(circle)
-            print(level)
             circles =  self.fetch_circles(gensis_id,level,circle)
             for circle in circles:
                 generate_id = self.generate_random_string(6)
@@ -301,7 +291,7 @@ class SendMessageHierarchyCircles(APIView):
 
     async def process_messages(self, request):
         try:
-            body = request.data.get('detail').get('jid')
+            body = request.data.get('detail').get('body')
             gensis_id = request.data.get('detail').get('gensis_id')
             level = request.data.get('detail').get('level')
             sender = request.data.get('detail').get('jid')
@@ -309,13 +299,6 @@ class SendMessageHierarchyCircles(APIView):
             circle_id = request.data.get('detail').get('circle_id')
             type = 'groupchat'
             subject = request.data.get('detail').get('subject')
-            print(request.data)
-            print(request.data.get('detail').get('jid'))
-            print(request.data.get('detail').get('gensis_id'))
-            print(request.data.get('detail').get('level'))
-            print(request.data.get('detail').get('to'))
-            print(request.data.get('detail').get('circle_id'))
-            print(request.data.get('detail').get('subject'))
             circles =  await self.fetch_circles(gensis_id,level,circle_id)
             async with aiohttp.ClientSession() as session:
                 tasks = []
