@@ -118,6 +118,7 @@ class SendMessageEvent(APIView):
                 'subject' : subject,
                 'level' : level
             }
+            print(json.dumps(event_payload))
 
             client = boto3.client('events',
                                  region_name = settings.EVENT_AWS_REGION,
@@ -126,6 +127,9 @@ class SendMessageEvent(APIView):
 
                                   )
             fmt = "%Y-%m-%dT%H:%M:%SZ"
+            print(settings.EVENT_BUS_NAME)
+            print(settings.HIERARCHY_EVENT_AWS_SOURCE)
+            print(settings.HIERARCHY_EVENT_AWS_DETAIL_TYPE)
             response = client.put_events(
                 Entries=[
                     {
@@ -137,6 +141,7 @@ class SendMessageEvent(APIView):
                     }
                 ]
             )
+            print(response)
             if response['FailedEntryCount'] == 0:
                 return Response({'message': 'Event registered successfully'}, status=status.HTTP_200_OK)
             else:
