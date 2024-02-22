@@ -51,6 +51,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     #"silk.middleware.SilkyMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -61,6 +62,26 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = "event_process_service.urls"
+
+CSRF_TRUSTED_ORIGINS = ["https://sec.aapoon.com", "http://localhost:3000"]
+
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+]
+
+CORS_ALLOW_ALL_ORIGINS = True
+
+CORS_ALLOW_HEADERS = [
+    "x-api-key",
+    "content-type",
+    "authorization",
+]
+
+CORS_EXPOSE_HEADERS = [
+    "x-api-key",
+    "content-type",
+    "authorization",
+]
 
 TEMPLATES = [
     {

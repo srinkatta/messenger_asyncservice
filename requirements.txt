@@ -12,6 +12,7 @@ certifi==2023.11.17
 charset-normalizer==3.3.2
 colorama==0.4.6
 Django==5.0
+django-cors-headers==4.3.0
 django-js-asset==2.2.0
 django-mptt==0.15.0
 djangorestframework==3.14.0
