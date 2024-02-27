@@ -256,10 +256,18 @@ class SendMessageHierarchyCircles(APIView):
 
     async def post(self, request):
         try:
-            await self.process_messages(request)
+            import time
+            start_time = time.time()
             logger.info("calling process_messages")
+            await self.process_messages(request)
+
+            end_time = time.time()
+            execution_time = end_time - start_time
+            logger.info(f"API execution time: {execution_time} seconds")
             return JsonResponse({'success':'success'}, status=status.HTTP_200_OK)
         except Exception as e:
             logger.error(f"calling process_message: {e}")
             return JsonResponse({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    
+
     
