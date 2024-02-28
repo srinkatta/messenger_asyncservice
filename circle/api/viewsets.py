@@ -122,9 +122,6 @@ class SendMessageEvent(APIView):
                 aws_secret_access_key=settings.EVENT_CONTACT_AWS_SECRET_KEY_ID,
             )
             fmt = "%Y-%m-%dT%H:%M:%SZ"
-            print(settings.EVENT_BUS_NAME)
-            print(settings.HIERARCHY_EVENT_AWS_SOURCE)
-            print(settings.HIERARCHY_EVENT_AWS_DETAIL_TYPE)
             response = client.put_events(
                 Entries=[
                     {
@@ -216,9 +213,6 @@ class SendMessageHierarchyCircles(APIView):
 
     async def send_message_to_circle(self, session, payload):
         url = "{}{}".format(settings.XMPP_SERVER_URL, "api/send_stanza/")
-        print(url)
-        print(settings.XMPP_AUTHORIZATION)
-        print(json.dumps(payload))
         try:
             async with session.post(
                 url,
@@ -229,7 +223,6 @@ class SendMessageHierarchyCircles(APIView):
                 },
             ) as response:
                 if response.status == 200:
-                    print(response.text())
                     return await response.text()
                 else:
                     print(
@@ -303,13 +296,12 @@ class SendMessageHierarchyCircles(APIView):
             import time
 
             start_time = time.time()
-            logger.info("calling process_messages")
+            print(f"Start time: {start_time} seconds")
             await self.process_messages(request)
-
             end_time = time.time()
             execution_time = end_time - start_time
-            logger.info(f"API execution time: {execution_time} seconds")
-            return JsonResponse({"success": "success"}, status=status.HTTP_200_OK)
+            print(f"API execution time: {execution_time} seconds")
+            return JsonResponse({'success':'success'}, status=status.HTTP_200_OK)
         except Exception as e:
             logger.error(f"calling process_message: {e}")
             return JsonResponse({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
