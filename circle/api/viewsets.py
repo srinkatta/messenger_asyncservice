@@ -223,6 +223,7 @@ class SendMessageHierarchyCircles(APIView):
                 },
             ) as response:
                 if response.status == 200:
+                    print(response.text())
                     return await response.text()
                 else:
                     print(
