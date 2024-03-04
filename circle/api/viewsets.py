@@ -1,33 +1,28 @@
-#from loguru import logger
+import asyncio
+import json
+import logging
+import re
+import uuid
+from datetime import datetime, timezone
+
+import aiohttp
+import boto3
+from adrf.views import APIView
+from django.db.models import Q
+from django.http import JsonResponse
 from rest_framework import status
 from rest_framework.response import Response
-from rest_framework.views import APIView
 from rest_framework_api_key.permissions import HasAPIKey
-from rest_framework import permissions
-from circle.models import Circle
+
 from circle import models as circle_models
 from circle.api import serializers as circle_serializers
 from circle.api import service as circle_service
 from circle.api import utils as circle_utils
-from event_process_service.services.user import User
-import asyncio 
-import aiohttp
-import boto3
-from dotenv import load_dotenv
-import os
-import json
-from datetime import datetime, timezone
+from circle.models import Circle
 from event_process_service import settings
-from django.http import JsonResponse
-import xml.etree.ElementTree as ET
-import uuid
-import re
-import requests
-from django.db.models import Q
-from adrf.views import APIView
-from asgiref.sync import sync_to_async
-import logging
-logger = logging.getLogger('messenger_asyncservice.send_messages')
+from event_process_service.services.user import User
+
+logger = logging.getLogger("messenger_asyncservice.send_messages")
 
 
 class CircleHierarchyTransferAPIView(APIView):
@@ -42,7 +37,7 @@ class CircleHierarchyTransferAPIView(APIView):
     """
 
     permission_classes = [HasAPIKey]
-    
+
     serializer_class = circle_serializers.HierarchyTransferSerializer
 
     def post(self, request):
@@ -98,89 +93,111 @@ class CircleHierarchyTransferAPIView(APIView):
 
 class SendMessageEvent(APIView):
     permission_classes = [HasAPIKey]
-    
+
     def post(self, request):
         try:
-            jid = request.data['jid']
-            circle_id = request.data['circle_id']
-            type = 'groupchat'
-            body = request.data['body']
-            gensis_id = request.data['gensis_circle_id']
-            subject = request.data['subject']
-            level = request.data['level']
+            jid = request.data["jid"]
+            circle_id = request.data["circle_id"]
+            type = "groupchat"
+            body = request.data["body"]
+            gensis_id = request.data["gensis_circle_id"]
+            subject = request.data["subject"]
+            level = request.data["level"]
 
             event_payload = {
-                'jid' : jid,
-                'circle_id' : circle_id,
-                'type' : type,
-                'body' : body,
-                'gensis_id' : gensis_id,
-                'subject' : subject,
-                'level' : level
+                "jid": jid,
+                "circle_id": circle_id,
+                "type": type,
+                "body": body,
+                "gensis_id": gensis_id,
+                "subject": subject,
+                "level": level,
             }
             print(json.dumps(event_payload))
 
-            client = boto3.client('events',
-                                 region_name = settings.EVENT_AWS_REGION,
-                                 aws_access_key_id=settings.EVENT_CONTACT_AWS_ACCESS_KEY_ID,
-                                 aws_secret_access_key= settings.EVENT_CONTACT_AWS_SECRET_KEY_ID
-
-                                  )
+            client = boto3.client(
+                "events",
+                region_name=settings.EVENT_AWS_REGION,
+                aws_access_key_id=settings.EVENT_CONTACT_AWS_ACCESS_KEY_ID,
+                aws_secret_access_key=settings.EVENT_CONTACT_AWS_SECRET_KEY_ID,
+            )
             fmt = "%Y-%m-%dT%H:%M:%SZ"
             response = client.put_events(
                 Entries=[
                     {
                         "EventBusName": settings.EVENT_BUS_NAME,
                         "Time": str(datetime.now(tz=timezone.utc).strftime(fmt)),
-                        'Source': settings.HIERARCHY_EVENT_AWS_SOURCE,
-                        'DetailType': settings.HIERARCHY_EVENT_AWS_DETAIL_TYPE,
-                        'Detail': json.dumps(event_payload)  # Convert payload to JSON string
+                        "Source": settings.HIERARCHY_EVENT_AWS_SOURCE,
+                        "DetailType": settings.HIERARCHY_EVENT_AWS_DETAIL_TYPE,
+                        "Detail": json.dumps(event_payload),  # Convert payload to JSON string
                     }
                 ]
             )
             print(response)
-            if response['FailedEntryCount'] == 0:
-                return Response({'message': 'Event registered successfully'}, status=status.HTTP_200_OK)
+            if response["FailedEntryCount"] == 0:
+                return Response(
+                    {"message": "Event registered successfully"}, status=status.HTTP_200_OK
+                )
             else:
                 logger.error("Failed to register event")
-                return Response({'error': 'Failed to register event'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-                
+                return Response(
+                    {"error": "Failed to register event"},
+                    status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                )
+
         except KeyError:
             logger.error("Failed to register event")
-            return Response({'error': 'Invalid request format'}, status=status.HTTP_400_BAD_REQUEST)
-            
+            return Response({"error": "Invalid request format"}, status=status.HTTP_400_BAD_REQUEST)
+
 
 class SendMessageHierarchyCircles(APIView):
-
     permission_classes = [HasAPIKey]
 
-    async def fetch_circles(self, genesis_circle_id=None, level=None,circle_id=None):
+    async def fetch_circles(self, genesis_circle_id=None, level=None, circle_id=None):
         print("Fetch Circles")
         try:
-            circles_query = Circle.objects.filter(gensis_circle_id = genesis_circle_id).exclude(id= circle_id)
-            if level == 'all':
-                print('All')
+            circles_query = Circle.objects.filter(gensis_circle_id=genesis_circle_id).exclude(
+                id=circle_id
+            )
+            if level == "all":
+                print("All")
                 circles_query = circles_query.filter(gensis_circle_id=genesis_circle_id)
-            elif level == '1':
-                circles_query = circles_query.filter(Q(gensis_circle_id=genesis_circle_id) & (~Q(university='') & Q(university__isnull=False)))
-            elif level == '2':
-                circles_query = circles_query.filter(Q(gensis_circle_id=genesis_circle_id) & (~Q(stream='') & Q(stream__isnull=False)))
-            elif level == '3':
-                circles_query = circles_query.filter(Q(gensis_circle_id=genesis_circle_id) & (~Q(college='') & Q(college__isnull=False)))
-            elif level == '4':
-                circles_query = circles_query.filter(Q(gensis_circle_id=genesis_circle_id) & (~Q(department='') & Q(department__isnull=False)))
-            elif level == '5':
-                circles_query = circles_query.filter(Q(gensis_circle_id=genesis_circle_id) & (~Q(program='') & Q(program__isnull=False)))
-            elif level == '6':
-                circles_query = circles_query.filter(Q(gensis_circle_id=genesis_circle_id) & (~Q(specialization='') & Q(specialization__isnull=False)))
+            elif level == "1":
+                circles_query = circles_query.filter(
+                    Q(gensis_circle_id=genesis_circle_id)
+                    & (~Q(university="") & Q(university__isnull=False))
+                )
+            elif level == "2":
+                circles_query = circles_query.filter(
+                    Q(gensis_circle_id=genesis_circle_id)
+                    & (~Q(stream="") & Q(stream__isnull=False))
+                )
+            elif level == "3":
+                circles_query = circles_query.filter(
+                    Q(gensis_circle_id=genesis_circle_id)
+                    & (~Q(college="") & Q(college__isnull=False))
+                )
+            elif level == "4":
+                circles_query = circles_query.filter(
+                    Q(gensis_circle_id=genesis_circle_id)
+                    & (~Q(department="") & Q(department__isnull=False))
+                )
+            elif level == "5":
+                circles_query = circles_query.filter(
+                    Q(gensis_circle_id=genesis_circle_id)
+                    & (~Q(program="") & Q(program__isnull=False))
+                )
+            elif level == "6":
+                circles_query = circles_query.filter(
+                    Q(gensis_circle_id=genesis_circle_id)
+                    & (~Q(specialization="") & Q(specialization__isnull=False))
+                )
             circles = await asyncio.to_thread(list, circles_query)
             print(len(circles))
             return circles
         except Exception as e:
-            logger.error(f"error in Fecthing circles:")
-            return JsonResponse({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-    
-    
+            logger.error("error in Fecthing circles:")
+            return JsonResponse({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     def generate_random_string(self):
         generated_uuid = uuid.uuid4()
@@ -194,62 +211,90 @@ class SendMessageHierarchyCircles(APIView):
             xml_string = re.sub(pattern, f"{attribute}='{new_value}'", xml_string)
         return xml_string
 
-    async def send_message_to_circle(self,session, payload):
+    async def send_message_to_circle(self, session, payload):
         url = "{}{}".format(settings.XMPP_SERVER_URL, "api/send_stanza/")
         try:
-            async with session.post(url, data=json.dumps(payload), headers={"content-type": "application/json","Authorization": settings.XMPP_AUTHORIZATION}) as response:
+            async with session.post(
+                url,
+                data=json.dumps(payload),
+                headers={
+                    "content-type": "application/json",
+                    "Authorization": settings.XMPP_AUTHORIZATION,
+                },
+            ) as response:
                 if response.status == 200:
                     return await response.text()
                 else:
-                    print(f"Failed to send message to room {payload['to']}. Status code: {response.status}")
+                    print(
+                        f"Failed to send message to room {payload['to']}. Status code: {response.status}"
+                    )
         except aiohttp.ClientError as e:
             logger.error(f"Error sending message: {e}")
             print(f"Error sending message: {e}")
-            
+
     async def process_messages(self, request):
         try:
-            body = request.data.get('detail').get('body')
-            gensis_id = request.data.get('detail').get('gensis_id')
-            level = request.data.get('detail').get('level')
-            sender = request.data.get('detail').get('jid')
-            to = request.data.get('detail').get('to')
-            circle_id = request.data.get('detail').get('circle_id')
-            type = 'groupchat'
-            subject = request.data.get('detail').get('subject')
+            # body = request.data.get('detail').get('body')
+            gensis_id = request.data.get("detail").get("gensis_id")
+            level = request.data.get("detail").get("level")
+            sender = request.data.get("detail").get("jid")
+            # to = request.data.get('detail').get('to')
+            circle_id = request.data.get("detail").get("circle_id")
+            subject = request.data.get("detail").get("subject")
             subject = subject.replace('"', "'").replace('\\"', "'")
-            circles =  await self.fetch_circles(gensis_id,level,circle_id)
+            circles = await self.fetch_circles(gensis_id, level, circle_id)
             logger.info("calling fetch_circles")
+
             async with aiohttp.ClientSession() as session:
-                tasks = []
-                for circle in circles:
-                    generate_id = self.generate_random_string()
-                    circle_room_id = str(circle.room_id)+settings.CIRCLE_TO_ADDRESS
-                    id = generate_id
-                    updated_keys = {
-                        'to':circle_room_id,
-                        'id':id
-                    }
-                    updated_subject = self.update_xml_attributes(subject, updated_keys)
-                    logger.info("update to and id keys")
-                    payload = {
-                        "stanza":updated_subject,
-                        "from": sender,
-                        "to": circle_room_id,
-                        # "type": type,
-                        # "body": body
-                    }
-                    tasks.append(self.send_message_to_circle(session,payload))
-                    logger.info("async tasks appending")
-                await asyncio.gather(*tasks)
-            return JsonResponse({'message': 'Messages sent successfully'}, status=status.HTTP_200_OK)
+                total_circles = len(circles)
+                batch_size = 1000  # Set your desired batch size here
+                start_index = 0
+                batch_number = 0  # Initialize batch_number
+
+                while start_index < total_circles:
+                    end_index = start_index + batch_size
+                    current_batch = circles[start_index:end_index]
+
+                    batch_number += 1
+                    logger.info(
+                        f"Processing batch {batch_number}/{(total_circles // batch_size) + 1}"
+                    )
+                    print(f"Processing batch {batch_number}/{(total_circles // batch_size) + 1}")
+
+                    tasks = []
+                    for circle in current_batch:
+                        generate_id = self.generate_random_string()
+                        circle_room_id = str(circle.room_id) + settings.CIRCLE_TO_ADDRESS
+                        updated_keys = {"to": circle_room_id, "id": generate_id}
+                        updated_subject = self.update_xml_attributes(subject, updated_keys)
+                        logger.info("update to and id keys")
+                        payload = {
+                            "stanza": updated_subject,
+                            "from": sender,
+                            "to": circle_room_id,
+                            # "type": type,
+                            # "body": body
+                        }
+                        tasks.append(self.send_message_to_circle(session, payload))
+                        logger.info("async tasks appending")
+
+                    await asyncio.gather(*tasks)
+                    logger.info(f"Finished processing batch {batch_number}")
+                    print(f"Finished processing batch {batch_number}")
+
+                    start_index = end_index
+
+            return JsonResponse(
+                {"message": "Messages sent successfully"}, status=status.HTTP_200_OK
+            )
         except Exception as e:
             logger.error(f"Error sending message: {e}")
-            return JsonResponse({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-            
+            return JsonResponse({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     async def post(self, request):
         try:
             import time
+
             start_time = time.time()
             print(f"Start time: {start_time} seconds")
             await self.process_messages(request)
@@ -259,7 +304,4 @@ class SendMessageHierarchyCircles(APIView):
             return JsonResponse({'success':'success'}, status=status.HTTP_200_OK)
         except Exception as e:
             logger.error(f"calling process_message: {e}")
-            return JsonResponse({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-    
-
-    
+            return JsonResponse({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
