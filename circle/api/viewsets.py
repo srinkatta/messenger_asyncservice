@@ -11,7 +11,6 @@ from adrf.views import APIView
 from django.db.models import Q
 from django.http import JsonResponse
 from rest_framework import status
-from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework_api_key.permissions import HasAPIKey
 
@@ -154,7 +153,7 @@ class SendMessageEvent(APIView):
 
 
 class SendMessageHierarchyCircles(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [HasAPIKey]
 
     async def fetch_circles(
         self,
