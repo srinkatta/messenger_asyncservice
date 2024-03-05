@@ -244,6 +244,7 @@ class SendMessageHierarchyCircles(APIView):
                     field_value=college,
                 )
 
+            circles_query.distinct()
             circles = await asyncio.to_thread(list, circles_query)
             print(len(circles))
             return circles
