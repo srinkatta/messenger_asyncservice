@@ -339,6 +339,7 @@ class SendMessageHierarchyCircles(APIView):
                 while start_index < total_circles:
                     end_index = start_index + batch_size
                     current_batch = circles[start_index:end_index]
+                    current_batch = list(set(current_batch))
 
                     batch_number += 1
                     logger.info(
