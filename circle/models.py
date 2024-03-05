@@ -126,6 +126,17 @@ class Circle(BaseTimeStampedModel, MPTTModel):
     )
     topic = models.ManyToManyField(Topic, blank=True)
 
+    university = models.CharField(max_length=255, null=True, blank=True, db_index=True)
+    college = models.CharField(max_length=255, null=True, blank=True, db_index=True)
+    program = models.CharField(max_length=255, null=True, blank=True, db_index=True)
+    stream = models.CharField(max_length=255, null=True, blank=True, db_index=True)
+    department = models.CharField(max_length=255, null=True, blank=True, db_index=True)
+    specialization = models.CharField(max_length=255, null=True, blank=True, db_index=True)
+    designation = models.CharField(max_length=255, null=True, blank=True, db_index=True)
+    category = models.CharField(
+        max_length=255, default="education", null=True, blank=True, db_index=True
+    )
+
     class MPTTMeta:
         order_insertion_by = ["name"]
 
@@ -140,15 +151,7 @@ class Circle(BaseTimeStampedModel, MPTTModel):
 
     def get_parent_circles(self):
         return self.get_ancestors(include_self=True)
-    university = models.CharField(max_length=255, null=True, blank=True, db_index=True)
-    college = models.CharField(max_length=255, null=True, blank=True, db_index=True)
-    program = models.CharField(max_length=255, null=True, blank=True, db_index=True)
-    stream = models.CharField(max_length=255, null=True, blank=True, db_index=True)
-    department = models.CharField(max_length=255, null=True, blank=True, db_index=True)
-    specialization = models.CharField(max_length=255, null=True, blank=True, db_index=True)
-    category = models.CharField(
-        max_length=255, default="education", null=True, blank=True, db_index=True
-    )
+
 
 class CircleRole(BaseTimeStampedModel):
     """

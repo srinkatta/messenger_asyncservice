@@ -136,7 +136,8 @@ class SendMessageEvent(APIView):
             print(response)
             if response["FailedEntryCount"] == 0:
                 return Response(
-                    {"message": "Event registered successfully"}, status=status.HTTP_200_OK
+                    {"message": "Event registered successfully"},
+                    status=status.HTTP_200_OK,
                 )
             else:
                 logger.error("Failed to register event")
@@ -153,7 +154,18 @@ class SendMessageEvent(APIView):
 class SendMessageHierarchyCircles(APIView):
     permission_classes = [HasAPIKey]
 
-    async def fetch_circles(self, genesis_circle_id=None, level=None, circle_id=None):
+    async def fetch_circles(
+        self,
+        genesis_circle_id=None,
+        level=None,
+        circle_id=None,
+        designation=None,
+        university=None,
+        stream=None,
+        program=None,
+        specialization=None,
+        college=None,
+    ):
         print("Fetch Circles")
         try:
             circles_query = Circle.objects.filter(gensis_circle_id=genesis_circle_id).exclude(
@@ -192,12 +204,69 @@ class SendMessageHierarchyCircles(APIView):
                     Q(gensis_circle_id=genesis_circle_id)
                     & (~Q(specialization="") & Q(specialization__isnull=False))
                 )
+
+            # New filters
+            if designation:
+                circles_query = self.__filter_by_field(
+                    circles_query=circles_query,
+                    field_name="designation",
+                    field_value=designation,
+                )
+            if university:
+                circles_query = self.__filter_by_field(
+                    circles_query=circles_query,
+                    field_name="university",
+                    field_value=university,
+                )
+            if stream:
+                circles_query = self.__filter_by_field(
+                    circles_query=circles_query,
+                    field_name="stream",
+                    field_value=stream,
+                )
+
+            if program:
+                circles_query = self.__filter_by_field(
+                    circles_query=circles_query,
+                    field_name="program",
+                    field_value=program,
+                )
+            if specialization:
+                circles_query = self.__filter_by_field(
+                    circles_query=circles_query,
+                    field_name="specialization",
+                    field_value=specialization,
+                )
+            if college:
+                circles_query = self.__filter_by_field(
+                    circles_query=circles_query,
+                    field_name="college",
+                    field_value=college,
+                )
+
+            circles_query.distinct()
             circles = await asyncio.to_thread(list, circles_query)
             print(len(circles))
             return circles
         except Exception as e:
             logger.error("error in Fecthing circles:")
             return JsonResponse({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    def __filter_by_field(self, circles_query, field_name, field_value):
+        if field_value == "all":
+            circles_query.filter(
+                ~Q(**{f"{field_name}": ""}) & Q(**{f"{field_name}__isnull": False})
+            )
+        else:
+            field_values = field_value.split(",")
+            queries = [Q(**{f"{field_name}__icontains": value}) for value in field_values]
+            combined_query = queries.pop()
+
+            for query in queries:
+                combined_query |= query
+
+            circles_query.filter(Q(**{f"{field_name}__icontains": combined_query}))
+        return circles_query
 
     def generate_random_string(self):
         generated_uuid = uuid.uuid4()
@@ -242,7 +311,24 @@ class SendMessageHierarchyCircles(APIView):
             circle_id = request.data.get("detail").get("circle_id")
             subject = request.data.get("detail").get("subject")
             subject = subject.replace('"', "'").replace('\\"', "'")
-            circles = await self.fetch_circles(gensis_id, level, circle_id)
+            designation = request.data.get("detail").get("designation")
+            university = request.data.get("detail").get("university")
+            college = request.data.get("detail").get("college")
+            stream = request.data.get("detail").get("stream")
+            specialization = request.data.get("detail").get("specialization")
+            program = request.data.get("detail").get("program")
+
+            circles = await self.fetch_circles(
+                genesis_circle_id=gensis_id,
+                level=level,
+                circle_id=circle_id,
+                designation=designation,
+                university=university,
+                stream=stream,
+                college=college,
+                specialization=specialization,
+                program=program,
+            )
             logger.info("calling fetch_circles")
 
             async with aiohttp.ClientSession() as session:
@@ -254,6 +340,7 @@ class SendMessageHierarchyCircles(APIView):
                 while start_index < total_circles:
                     end_index = start_index + batch_size
                     current_batch = circles[start_index:end_index]
+                    current_batch = list(set(current_batch))
 
                     batch_number += 1
                     logger.info(
@@ -301,7 +388,7 @@ class SendMessageHierarchyCircles(APIView):
             end_time = time.time()
             execution_time = end_time - start_time
             print(f"API execution time: {execution_time} seconds")
-            return JsonResponse({'success':'success'}, status=status.HTTP_200_OK)
+            return JsonResponse({"success": "success"}, status=status.HTTP_200_OK)
         except Exception as e:
             logger.error(f"calling process_message: {e}")
             return JsonResponse({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
