@@ -11,6 +11,7 @@ from adrf.views import APIView
 from django.db.models import Q
 from django.http import JsonResponse
 from rest_framework import status
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework_api_key.permissions import HasAPIKey
 
@@ -152,7 +153,7 @@ class SendMessageEvent(APIView):
 
 
 class SendMessageHierarchyCircles(APIView):
-    permission_classes = [HasAPIKey]
+    permission_classes = [AllowAny]
 
     async def fetch_circles(
         self,
@@ -254,7 +255,7 @@ class SendMessageHierarchyCircles(APIView):
 
     def __filter_by_field(self, circles_query, field_name, field_value):
         if field_value == "all":
-            circles_query.filter(
+            circles_query = circles_query.filter(
                 ~Q(**{f"{field_name}": ""}) & Q(**{f"{field_name}__isnull": False})
             )
         else:
@@ -265,7 +266,7 @@ class SendMessageHierarchyCircles(APIView):
             for query in queries:
                 combined_query |= query
 
-            circles_query.filter(Q(**{f"{field_name}__icontains": combined_query}))
+            circles_query = circles_query.filter(combined_query)
         return circles_query
 
     def generate_random_string(self):
@@ -317,6 +318,7 @@ class SendMessageHierarchyCircles(APIView):
             stream = request.data.get("detail").get("stream")
             specialization = request.data.get("detail").get("specialization")
             program = request.data.get("detail").get("program")
+            request.data.get("detail").get("sender_jid")
 
             circles = await self.fetch_circles(
                 genesis_circle_id=gensis_id,
