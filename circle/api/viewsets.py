@@ -373,10 +373,10 @@ class SendMessageHierarchyCircles(APIView):
 
                     start_index = end_index
 
-            user_service = User()
-            user_details = user_service.details(user_jid=sender_jid)
-            if user_details.get("fcm_token"):
-                circle_helpers.send_push_notification(fcm_token=user_details["fcm_token"])
+            # user_service = User()
+            # user_details = user_service.details(user_jid=sender_jid)
+            # if user_details.get("fcm_token"):
+            #     circle_helpers.send_push_notification(fcm_token=user_details["fcm_token"])
             return JsonResponse(
                 {"message": "Messages sent successfully"}, status=status.HTTP_200_OK
             )
