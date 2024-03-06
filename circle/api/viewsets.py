@@ -20,7 +20,6 @@ from circle.api import serializers as circle_serializers
 from circle.api import service as circle_service
 from circle.api import utils as circle_utils
 from circle.models import Circle
-from circle.services import helpers as circle_helpers
 from event_process_service import settings
 from event_process_service.services.user import User
 
@@ -111,7 +110,7 @@ class SendMessageEvent(APIView):
             stream = request.data.get("stream")
             specialization = request.data.get("specialization")
             program = request.data.get("program")
-            request.data.get("department")
+            department = request.data.get("department")
             sender_jid = request.data.get("sender_jid")
 
             event_payload = {
@@ -129,6 +128,7 @@ class SendMessageEvent(APIView):
                 "specialization": specialization,
                 "program": program,
                 "sender_jid": sender_jid,
+                "department": department,
             }
             print(json.dumps(event_payload))
 
@@ -182,6 +182,7 @@ class SendMessageHierarchyCircles(APIView):
         program=None,
         specialization=None,
         college=None,
+        department=None,
     ):
         print("Fetch Circles")
         try:
@@ -260,6 +261,12 @@ class SendMessageHierarchyCircles(APIView):
                     field_name="college",
                     field_value=college,
                 )
+            if department:
+                circles_query = self.__filter_by_field(
+                    circles_query=circles_query,
+                    field_name="department",
+                    field_value=department,
+                )
 
             circles_query.distinct()
             circles = await asyncio.to_thread(list, circles_query)
@@ -334,7 +341,8 @@ class SendMessageHierarchyCircles(APIView):
             stream = request.data.get("detail").get("stream")
             specialization = request.data.get("detail").get("specialization")
             program = request.data.get("detail").get("program")
-            sender_jid = request.data.get("detail").get("sender_jid")
+            request.data.get("detail").get("sender_jid")
+            department = request.data.get("detail").get("department")
 
             circles = await self.fetch_circles(
                 genesis_circle_id=gensis_id,
@@ -346,6 +354,7 @@ class SendMessageHierarchyCircles(APIView):
                 college=college,
                 specialization=specialization,
                 program=program,
+                department=department,
             )
             logger.info("calling fetch_circles")
 
