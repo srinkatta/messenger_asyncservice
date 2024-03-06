@@ -111,6 +111,7 @@ class SendMessageEvent(APIView):
             stream = request.data.get("stream")
             specialization = request.data.get("specialization")
             program = request.data.get("program")
+            request.data.get("department")
             sender_jid = request.data.get("sender_jid")
 
             event_payload = {
