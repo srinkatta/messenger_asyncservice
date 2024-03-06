@@ -11,6 +11,7 @@ from adrf.views import APIView
 from django.db.models import Q
 from django.http import JsonResponse
 from rest_framework import status
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework_api_key.permissions import HasAPIKey
 
@@ -93,17 +94,17 @@ class CircleHierarchyTransferAPIView(APIView):
 
 
 class SendMessageEvent(APIView):
-    permission_classes = [HasAPIKey]
+    permission_classes = [AllowAny]
 
     def post(self, request):
         try:
-            jid = request.data["jid"]
-            circle_id = request.data["circle_id"]
+            jid = request.data.get("jid")
+            circle_id = request.data.get("circle_id")
             type = "groupchat"
-            body = request.data["body"]
-            gensis_id = request.data["gensis_circle_id"]
-            subject = request.data["subject"]
-            level = request.data["level"]
+            body = request.data.get("body")
+            gensis_id = request.data.get("gensis_circle_id")
+            subject = request.data.get("subject")
+            level = request.data.get("level")
             designation = request.data.get("designation")
             university = request.data.get("university")
             college = request.data.get("college")
