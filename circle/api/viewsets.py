@@ -388,15 +388,15 @@ class SendMessageHierarchyCircles(APIView):
                     print(f"Finished processing batch {batch_number}")
 
                     start_index = end_index
-            # try:
-            #     if sender_jid and sender_jid != "":
-            #         user_service = User()
-            #         user_details = user_service.details(user_jid=sender_jid)
-            #         if user_details.get("fcm_token"):
-            #             circle_helpers.send_push_notification(fcm_token=user_details["fcm_token"])
-            # except Exception as exc:
-            #     print(str(exc))
-            #     pass
+            try:
+                if sender_jid and sender_jid != "":
+                    user_service = User()
+                    user_details = user_service.details(user_jid=sender_jid)
+                    if user_details.get("fcm_token"):
+                        circle_helpers.send_push_notification(fcm_token=user_details["fcm_token"])
+            except Exception as exc:
+                print(str(exc))
+                pass
             return JsonResponse(
                 {"message": "Messages sent successfully"}, status=status.HTTP_200_OK
             )
