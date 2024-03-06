@@ -42,7 +42,7 @@ INSTALLED_APPS = [
     "mptt",
     "rest_framework",
     "rest_framework_api_key",
-    #"silk",
+    # "silk",
     "drf_spectacular",
     # Custom Apps
     "circle",
@@ -50,7 +50,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    #"silk.middleware.SilkyMiddleware",
+    # "silk.middleware.SilkyMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -191,26 +191,26 @@ CIRCLE_TO_ADDRESS = os.environ["CIRCLE_TO_ADDRESS"]
 
 
 LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'formatters': {
-        'verbose': {
-            'format': '%(asctime)s [%(levelname)s] %(message)s'
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {"format": "%(asctime)s [%(levelname)s] %(message)s"},
+    },
+    "handlers": {
+        "file": {
+            "level": "INFO",
+            "class": "logging.FileHandler",
+            "filename": os.path.join(BASE_DIR, "django.log"),
+            "formatter": "verbose",
         },
     },
-    'handlers': {
-        'file': {
-            'level': 'INFO',  
-            'class': 'logging.FileHandler',
-            'filename': os.path.join(BASE_DIR, 'django.log'),  
-            'formatter': 'verbose',  
-        },
-    },
-    'loggers': {
-        '': {  
-            'handlers': ['file'],
-            'level': 'INFO',  
-            'propagate': False,
+    "loggers": {
+        "": {
+            "handlers": ["file"],
+            "level": "INFO",
+            "propagate": False,
         },
     },
 }
+
+FCM_API_KEY = os.environ["FCM_API_KEY"]
