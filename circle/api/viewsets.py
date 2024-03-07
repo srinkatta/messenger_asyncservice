@@ -326,6 +326,8 @@ class SendMessageHierarchyCircles(APIView):
             print(f"Error sending message: {e}")
 
     async def process_messages(self, request):
+        print("Event payload")
+        print(request.data)
         try:
             # body = request.data.get('detail').get('body')
             gensis_id = request.data.get("detail").get("gensis_id")
