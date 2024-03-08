@@ -20,6 +20,7 @@ from circle.api import serializers as circle_serializers
 from circle.api import service as circle_service
 from circle.api import utils as circle_utils
 from circle.models import Circle
+from circle.services import helpers as circle_helpers
 from event_process_service import settings
 from event_process_service.services.user import User
 
@@ -343,7 +344,7 @@ class SendMessageHierarchyCircles(APIView):
             stream = request.data.get("detail").get("stream")
             specialization = request.data.get("detail").get("specialization")
             program = request.data.get("detail").get("program")
-            request.data.get("detail").get("sender_jid")
+            sender_jid = request.data.get("detail").get("sender_jid")
             department = request.data.get("detail").get("department")
 
             circles = await self.fetch_circles(
@@ -399,15 +400,15 @@ class SendMessageHierarchyCircles(APIView):
                     print(f"Finished processing batch {batch_number}")
 
                     start_index = end_index
-            # try:
-            #     if sender_jid and sender_jid != "":
-            #         user_service = User()
-            #         user_details = user_service.details(user_jid=sender_jid)
-            #         if user_details.get("fcm_token"):
-            #             circle_helpers.send_push_notification(fcm_token=user_details["fcm_token"])
-            # except Exception as exc:
-            #     print(str(exc))
-            #     pass
+            try:
+                if sender_jid is not None and sender_jid != "":
+                    user_service = User()
+                    user_details = user_service.details(user_jid=sender_jid)
+                    if user_details.get("fcm_token"):
+                        circle_helpers.send_push_notification(fcm_token=user_details["fcm_token"])
+            except Exception as exc:
+                print(str(exc))
+                pass
             return JsonResponse(
                 {"message": "Messages sent successfully"}, status=status.HTTP_200_OK
             )
