@@ -9,16 +9,29 @@ def send_push_notification(
     try:
         push_service = FCMNotification(api_key=settings.FCM_API_KEY)
 
-        # Customize your notification payload
-        notification_payload = {
-            "title": "Success: Message Posting Complete",
-            "body": "Success: Message Posting Complete",
+        title = "APSCHE Messenger"
+        message = "Message has been successfully published to Hierachy Circles"
+        data_message = {
+            "notification": {
+                "title": title,
+                "body": message,
+                "sound": "default",
+            },
+            "to": fcm_token,
+            "Nick": title,
+            "body": message,
+            "priority": "high",
+            "content_available": True,
         }
 
         # Send the notification
         result = push_service.notify_single_device(
             registration_id=fcm_token,
-            data_message=notification_payload,
+            message_title=title,
+            message_body=message,
+            data_message=data_message,
+            content_available=True,
+            extra_kwargs={"mutable_content": True},
         )
 
         # Print the result (optional)
