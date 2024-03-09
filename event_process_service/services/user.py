@@ -114,7 +114,7 @@ class User:
             dict: A dictionary containing the request data with the specified user ID and/or user JID.
         """
 
-        request_data: Dict[str, Any] = {"user_id": ""}
+        request_data: Dict[str, Any] = {}
         if user_id:
             request_data["user_id"] = user_id
         if user_jid:
