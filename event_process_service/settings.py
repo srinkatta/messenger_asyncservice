@@ -9,6 +9,7 @@ https://docs.djangoproject.com/en/5.0/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.0/ref/settings/
 """
+
 import os
 from pathlib import Path
 
@@ -186,6 +187,7 @@ EVENT_CONTACT_AWS_SECRET_KEY_ID = os.environ["EVENT_CONTACT_AWS_SECRET_KEY_ID"]
 EVENT_AWS_REGION = os.environ["EVENT_AWS_REGION"]
 EVENT_BUS_NAME = os.environ["EVENT_BUS_NAME"]
 HIERARCHY_EVENT_AWS_SOURCE = os.environ["HIERARCHY_EVENT_AWS_SOURCE"]
+BATCH_EVENT_BUS_NAME = os.environ["BATCH_EVENT_BUS_NAME"]
 
 CIRCLE_TO_ADDRESS = os.environ["CIRCLE_TO_ADDRESS"]
 
