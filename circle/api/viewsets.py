@@ -1,4 +1,3 @@
-import asyncio
 import json
 import logging
 import re
@@ -7,6 +6,7 @@ from datetime import datetime, timezone
 
 import aiohttp
 import boto3
+import requests
 from adrf.views import APIView
 from django.db.models import Q
 from django.http import JsonResponse
@@ -172,7 +172,7 @@ class SendMessageEvent(APIView):
 class SendMessageHierarchyCircles(APIView):
     permission_classes = [HasAPIKey]
 
-    async def fetch_circles(
+    def fetch_circles(
         self,
         genesis_circle_id=None,
         level=None,
@@ -270,7 +270,7 @@ class SendMessageHierarchyCircles(APIView):
                 )
 
             circles_query.distinct()
-            circles = await asyncio.to_thread(list, circles_query)
+            circles = circles_query.distinct()
             print(len(circles))
             return circles
         except Exception as e:
@@ -305,28 +305,31 @@ class SendMessageHierarchyCircles(APIView):
             xml_string = re.sub(pattern, f"{attribute}='{new_value}'", xml_string)
         return xml_string
 
-    async def send_message_to_circle(self, session, payload):
+    def send_message_to_circle(self, payload):
         url = "{}{}".format(settings.XMPP_SERVER_URL, "api/send_stanza/")
         try:
-            async with session.post(
+            response: requests.Response = requests.post(
                 url,
                 data=json.dumps(payload),
                 headers={
                     "content-type": "application/json",
                     "Authorization": settings.XMPP_AUTHORIZATION,
                 },
-            ) as response:
-                if response.status == 200:
-                    return await response.text()
-                else:
-                    print(
-                        f"Failed to send message to room {payload['to']}. Status code: {response.status}"
-                    )
+            )
+            if response.status_code == 200:
+                print(f"Message sent successfully: {response.text}")
+                logger.info(f"Message sent successfully: {response.text}")
+                return response.text
+            else:
+                print(
+                    f"Failed to send message to room {payload['to']}. Status code: {response.status_code}"
+                )
+                logger.error(f"Failed to send message: {response.text}")
         except aiohttp.ClientError as e:
             logger.error(f"Error sending message: {e}")
             print(f"Error sending message: {e}")
 
-    async def process_messages(self, request):
+    def process_messages(self, request):
         print("Event payload")
         print(request.data)
         try:
@@ -347,7 +350,7 @@ class SendMessageHierarchyCircles(APIView):
             sender_jid = request.data.get("detail").get("sender_jid")
             department = request.data.get("detail").get("department")
 
-            circles = await self.fetch_circles(
+            circles = self.fetch_circles(
                 genesis_circle_id=gensis_id,
                 level=level,
                 circle_id=circle_id,
@@ -361,45 +364,39 @@ class SendMessageHierarchyCircles(APIView):
             )
             logger.info("calling fetch_circles")
 
-            async with aiohttp.ClientSession() as session:
-                total_circles = len(circles)
-                batch_size = 1000  # Set your desired batch size here
-                start_index = 0
-                batch_number = 0  # Initialize batch_number
+            total_circles = len(circles)
+            batch_size = 100  # Set your desired batch size here
+            start_index = 0
+            batch_number = 0  # Initialize batch_number
 
-                while start_index < total_circles:
-                    end_index = start_index + batch_size
-                    current_batch = circles[start_index:end_index]
-                    current_batch = list(set(current_batch))
+            while start_index < total_circles:
+                end_index = start_index + batch_size
+                current_batch = circles[start_index:end_index]
+                current_batch = list(set(current_batch))
 
-                    batch_number += 1
-                    logger.info(
-                        f"Processing batch {batch_number}/{(total_circles // batch_size) + 1}"
-                    )
-                    print(f"Processing batch {batch_number}/{(total_circles // batch_size) + 1}")
+                batch_number += 1
+                logger.info(f"Processing batch {batch_number}/{(total_circles // batch_size) + 1}")
+                print(f"Processing batch {batch_number}/{(total_circles // batch_size) + 1}")
 
-                    tasks = []
-                    for circle in current_batch:
-                        generate_id = self.generate_random_string()
-                        circle_room_id = str(circle.room_id) + settings.CIRCLE_TO_ADDRESS
-                        updated_keys = {"to": circle_room_id, "id": generate_id}
-                        updated_subject = self.update_xml_attributes(subject, updated_keys)
-                        logger.info("update to and id keys")
-                        payload = {
-                            "stanza": updated_subject,
-                            "from": sender,
-                            "to": circle_room_id,
-                            # "type": type,
-                            # "body": body
-                        }
-                        tasks.append(self.send_message_to_circle(session, payload))
-                        logger.info("async tasks appending")
+                for circle in current_batch:
+                    generate_id = self.generate_random_string()
+                    circle_room_id = str(circle.room_id) + settings.CIRCLE_TO_ADDRESS
+                    updated_keys = {"to": circle_room_id, "id": generate_id}
+                    updated_subject = self.update_xml_attributes(subject, updated_keys)
+                    logger.info("update to and id keys")
+                    payload = {
+                        "stanza": updated_subject,
+                        "from": sender,
+                        "to": circle_room_id,
+                        # "type": type,
+                        # "body": body
+                    }
+                    self.send_message_to_circle(payload)
 
-                    await asyncio.gather(*tasks)
-                    logger.info(f"Finished processing batch {batch_number}")
-                    print(f"Finished processing batch {batch_number}")
+                logger.info(f"Finished processing batch {batch_number}")
+                print(f"Finished processing batch {batch_number}")
 
-                    start_index = end_index
+                start_index = end_index
             try:
                 if sender_jid is not None and sender_jid != "":
                     user_service = User()
@@ -416,13 +413,13 @@ class SendMessageHierarchyCircles(APIView):
             logger.error(f"Error sending message: {e}")
             return JsonResponse({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-    async def post(self, request):
+    def post(self, request):
         try:
             import time
 
             start_time = time.time()
             print(f"Start time: {start_time} seconds")
-            await self.process_messages(request)
+            self.process_messages(request)
             end_time = time.time()
             execution_time = end_time - start_time
             print(f"API execution time: {execution_time} seconds")
