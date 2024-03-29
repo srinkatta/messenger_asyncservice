@@ -317,8 +317,6 @@ class SendMessageHierarchyCircles(APIView):
                 },
             )
             if response.status_code == 200:
-                print(f"Message sent successfully: {response.text}")
-                logger.info(f"Message sent successfully: {response.text}")
                 return response.text
             else:
                 print(
