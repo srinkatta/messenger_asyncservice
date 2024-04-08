@@ -247,22 +247,32 @@ class SendMessageEventBatchViewSet(APIView):
             start_time = time.time()
             print(f"Process message sending-3rd API request payload:{request.data}")
             print(f"Start time: {start_time} seconds")
-            circle_ids: List[int] = request.data.get("detail").get("circle_ids")
-            subject: str = request.data.get("detail").get("subject")
-            sender: str = request.data.get("detail").get("sender")
+
+            # Extract data from the request
+            detail = request.data.get("detail", {})
+            circle_ids: List[int] = detail.get("circle_ids", [])
+            subject: str = detail.get("subject", "")
+            sender: str = detail.get("sender", "")
             # TODO: use sender_jid from payload when needed
+
+            # Get circle room IDs asynchronously
+            circles_query: QuerySet[Circle] = Circle.objects.filter(id__in=circle_ids)
+            circle_room_ids = await asyncio.to_thread(list, circles_query.values_list("room_id", flat=True))
+
+            # Create batch event payload
             batch_event_payload: Dict[str, Any] = {
-                "circles": circle_ids,
-                "subject": subject,
-                "sender": sender,
+                "muc_domain": f"conference.{settings.XMPP_HOST}",
+                "rooms": circle_room_ids,
+                "stanza": subject,
             }
 
             # Validate the input
             serializer = circle_serializers.BatchEventProcessSerializer(data=batch_event_payload)
             serializer.is_valid(raise_exception=True)
+
+            # Process batch
             await self.process_batch(
-                circle_ids=circle_ids,
-                subject=subject,
+                payload=batch_event_payload,
                 sender=sender,
             )
             end_time = time.time()
@@ -275,30 +285,35 @@ class SendMessageEventBatchViewSet(APIView):
 
     async def process_batch(
         self,
-        circle_ids: List[int],
-        subject: str,
+        payload: Dict[str, Any],
         sender: str,
     ):
+        # Split and get the sender value from payload
+        payload["from"] = sender.split(':')[1]
         async with aiohttp.ClientSession() as session:
-            circles_query: QuerySet[Circle] = Circle.objects.filter(id__in=circle_ids)
-            circles = await asyncio.to_thread(list, circles_query)
-            tasks = []
+            # send batch message to circle rooms
+            await self.send_batch_message_to_circle(session, payload)
 
-            for circle in circles:
-                generate_id = self.generate_random_string()
-                circle_room_id = str(circle.room_id) + settings.CIRCLE_TO_ADDRESS
-                updated_keys = {"to": circle_room_id, "id": generate_id}
-                updated_subject = self.update_xml_attributes(subject, updated_keys)
-                logger.info("update to and id keys")
-                payload = {
-                    "stanza": updated_subject,
-                    "from": sender,
-                    "to": circle_room_id,
-                }
-                tasks.append(self.send_message_to_circle(session, payload))
-                logger.info("async tasks appending")
-
-            await asyncio.gather(*tasks)
+    async def send_batch_message_to_circle(self, session: aiohttp.ClientSession, payload: Dict[str, Any]) -> Optional[str]:
+        url: str = "{}{}".format(settings.XMPP_MESSAGE_SENDING_URL, "api/batch_stanza/")
+        try:
+            async with session.post(
+                url,
+                data=json.dumps(payload),
+                headers={
+                    "content-type": "application/json",
+                    "Authorization": settings.XMPP_AUTHORIZATION,
+                },
+            ) as response:
+                if response.status == 200:
+                    return await response.text()
+                else:
+                    print(
+                        f"Failed to send messages to batch stanza. Status code: {response.status}"
+                    )
+        except aiohttp.ClientError as e:
+            logger.error(f"Error sending message: {e}")
+            print(f"Error sending message: {e}")
 
     def generate_random_string(self):
         generated_uuid = uuid.uuid4()
@@ -332,3 +347,4 @@ class SendMessageEventBatchViewSet(APIView):
             pattern = f"{attribute}='([^']+)'"
             xml_string = re.sub(pattern, f"{attribute}='{new_value}'", xml_string)
         return xml_string
+
