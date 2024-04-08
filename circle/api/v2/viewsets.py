@@ -225,7 +225,6 @@ class SendMessageHierarchyCircles(APIView):
             return JsonResponse({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     async def post(self, request):
-        print(f"Process message sending-2rd API request payload:{request.data}")
         try:
             start_time = time.time()
             print(f"Start time: {start_time} seconds")
@@ -245,7 +244,6 @@ class SendMessageEventBatchViewSet(APIView):
     async def post(self, request):
         try:
             start_time = time.time()
-            print(f"Process message sending-3rd API request payload:{request.data}")
             print(f"Start time: {start_time} seconds")
             circle_ids: List[int] = request.data.get("detail").get("circle_ids")
             subject: str = request.data.get("detail").get("subject")
