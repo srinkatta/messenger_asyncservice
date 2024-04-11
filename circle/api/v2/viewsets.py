@@ -265,6 +265,7 @@ class SendMessageEventBatchViewSet(APIView):
             # Validate the input
             serializer = circle_serializers.BatchEventProcessSerializer(data=batch_event_payload)
             serializer.is_valid(raise_exception=True)
+            print("serializer validation completed")
 
             # Process batch
             await self.process_batch(
@@ -284,13 +285,17 @@ class SendMessageEventBatchViewSet(APIView):
         payload: Dict[str, Any],
         sender: str,
     ):
+        print("entered process batch of 3rd api")
         # Split and get the sender value from payload
+        print(f"payload: {payload}")
         payload["from"] = sender.split(':')[1]
+        print(f"payload after adding form key: {payload}")
         async with aiohttp.ClientSession() as session:
             # send batch message to circle rooms
             await self.send_batch_message_to_circle(session, payload)
 
     async def send_batch_message_to_circle(self, session: aiohttp.ClientSession, payload: Dict[str, Any]) -> Optional[str]:
+        print("triggering batch stanza api")
         url: str = "{}{}".format(settings.XMPP_MESSAGE_SENDING_URL, "api/batch_stanza/")
         try:
             async with session.post(
