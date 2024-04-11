@@ -124,7 +124,6 @@ class Circle(BaseTimeStampedModel, MPTTModel):
         on_delete=models.SET_NULL,
         db_index=True,
     )
-    topic = models.ManyToManyField(Topic, blank=True)
 
     university = models.CharField(max_length=255, null=True, blank=True, db_index=True)
     college = models.CharField(max_length=255, null=True, blank=True, db_index=True)
@@ -225,7 +224,7 @@ class CircleSubscriberRole(BaseTimeStampedModel):
     )
     role = models.ForeignKey(
         CircleRole,
-        related_name="subscribers",
+        related_name="subscriber_role",
         on_delete=models.CASCADE,
     )
     user_id = models.CharField(
