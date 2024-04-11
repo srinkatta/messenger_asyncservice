@@ -290,7 +290,10 @@ class SendMessageEventBatchViewSet(APIView):
         print("entered process batch of 3rd api")
         # Split and get the sender value from payload
         print(f"payload: {payload}")
-        payload["from"] = sender.split(':')[1]
+        if ":" in sender:
+            payload["from"] = sender.split(":")[1]
+        else:
+            payload["from"] = sender
         print(f"payload after adding form key: {payload}")
         async with aiohttp.ClientSession() as session:
             # send batch message to circle rooms
