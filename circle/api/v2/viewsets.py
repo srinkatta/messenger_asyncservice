@@ -261,7 +261,7 @@ class SendMessageEventBatchViewSet(APIView):
 
             # Create batch event payload
             batch_event_payload: Dict[str, Any] = {
-                "muc_domain": f"conference.{settings.XMPP_HOST}",
+                # "muc_domain": f"conference.{settings.XMPP_HOST}",
                 "rooms": circle_room_ids,
                 "stanza": subject,
             }
