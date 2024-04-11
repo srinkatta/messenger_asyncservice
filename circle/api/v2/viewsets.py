@@ -122,7 +122,7 @@ class SendMessageHierarchyCircles(APIView):
                 )
 
             circles_query.distinct()
-            circles = await asyncio.to_thread(list, circles_query.values_list("id", flat=True))
+            circles = await asyncio.to_thread(list, circles_query.values_list("room_id", flat=True))
             print(len(circles))
             return circles
         except Exception as e:
@@ -192,7 +192,7 @@ class SendMessageHierarchyCircles(APIView):
 
                 # Use AWS Event Bridge to register event
                 event_payload: Dict[str, Any] = {
-                    "circle_ids": current_batch,
+                    "circle_room_ids": current_batch,
                     "subject": subject,
                     "sender": sender,
                     "sender_jid": sender_jid,
@@ -250,14 +250,10 @@ class SendMessageEventBatchViewSet(APIView):
 
             # Extract data from the request
             detail = request.data.get("detail", {})
-            circle_ids: List[int] = detail.get("circle_ids", [])
+            circle_room_ids: List[str] = detail.get("circle_room_ids", [])
             subject: str = detail.get("subject", "")
             sender: str = detail.get("sender", "")
             # TODO: use sender_jid from payload when needed
-
-            # Get circle room IDs asynchronously
-            circles_query: QuerySet[Circle] = Circle.objects.filter(id__in=circle_ids)
-            circle_room_ids = await asyncio.to_thread(list, circles_query.values_list("room_id", flat=True))
 
             # Create batch event payload
             batch_event_payload: Dict[str, Any] = {
