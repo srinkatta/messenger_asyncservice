@@ -72,6 +72,9 @@ class AwsEventBridgeQueue(EventQueue):
             )
             print("Message successfully sent to SQS queue.")
             logger.info("Message successfully sent to SQS queue.")
+            # Receive message
+            response_receive = sqs.receive_message(QueueUrl=self.queue_url)
+            logger.info(response_receive['Messages'])
             return response
         except ClientError as err:
             error_message = f"Failed to send message to SQS queue: {err}"
