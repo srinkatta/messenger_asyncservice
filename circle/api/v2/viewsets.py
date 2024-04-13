@@ -201,9 +201,8 @@ class SendMessageHierarchyCircles(APIView):
                 }
 
                 event_queue = AwsEventBridgeQueue()
-                event_queue.put_event(
-                    event=event_payload,
-                    event_bus_name=settings.BATCH_EVENT_BUS_NAME,
+                event_queue.send_message_to_sqs(
+                    message=event_payload
                 )
                 print(f"Batch {batch_number} Event successfully added to the queue.")
                 logger.info(f"Batch {batch_number} Event successfully added to the queue.")

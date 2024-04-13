@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from typing import Dict
 
 import boto3
+from botocore.exceptions import ClientError
 from loguru import logger
 
 from core import exceptions as core_exceptions
@@ -19,6 +20,14 @@ class AwsEventBridgeQueue(EventQueue):
             aws_access_key_id=settings.EVENT_CONTACT_AWS_ACCESS_KEY_ID,
             aws_secret_access_key=settings.EVENT_CONTACT_AWS_SECRET_KEY_ID,
         )
+        # Initialize SQS client
+        self.sqs_client = boto3.client(
+            "sqs",
+            region_name=settings.EVENT_AWS_REGION,
+            aws_access_key_id=settings.EVENT_CONTACT_AWS_ACCESS_KEY_ID,
+            aws_secret_access_key=settings.EVENT_CONTACT_AWS_SECRET_KEY_ID,
+        )
+        self.queue_url: str = settings.AWS_EVENT_SQS_QUEUE_URL
 
     def put_event(
         self,
@@ -51,3 +60,21 @@ class AwsEventBridgeQueue(EventQueue):
             print("Error adding event to the queue:", e)
             logger.error("Failed to register event")
             raise core_exceptions.EventRegistrationFailed()
+
+    def send_message_to_sqs(self, message: Dict[str, any]) -> Dict[str, any]:
+        """
+        Send a message to the SQS queue.
+        """
+        try:
+            response = self.sqs_client.send_message(
+                QueueUrl=self.queue_url,
+                MessageBody=json.dumps(message)
+            )
+            print("Message successfully sent to SQS queue.")
+            logger.info("Message successfully sent to SQS queue.")
+            return response
+        except ClientError as err:
+            error_message = f"Failed to send message to SQS queue: {err}"
+            print(error_message)
+            logger.error(error_message)
+            raise err
