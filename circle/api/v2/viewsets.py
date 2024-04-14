@@ -250,8 +250,7 @@ class SendMessageEventBatchViewSet(APIView):
             print(f"Start time: {start_time} seconds")
 
             # Extract data from the request
-            lambda_data = request.data.get('Records')[0].get('body')
-            detail = json.loads(lambda_data)
+            detail = request.data
             circle_room_ids: List[str] = detail.get("circle_room_ids", [])
             subject: str = detail.get("subject", "")
             sender: str = detail.get("sender", "")
