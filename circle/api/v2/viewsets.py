@@ -147,6 +147,12 @@ class SendMessageHierarchyCircles(APIView):
             circles_query = circles_query.filter(combined_query)
         return circles_query
 
+    def generate_random_string(self):
+        generated_uuid = uuid.uuid4()
+        uuid_string = str(generated_uuid)
+        uuid_32_characters = uuid_string[:32]
+        return uuid_32_characters
+
     async def process_messages(self, request):
         try:
             # body = request.data.get('detail').get('body')
@@ -165,6 +171,8 @@ class SendMessageHierarchyCircles(APIView):
             program = request.data.get("detail").get("program")
             sender_jid = request.data.get("detail").get("sender_jid")
             department = request.data.get("detail").get("department")
+
+            message_group_id = self.generate_random_string()
 
             circles = await self.fetch_circles(
                 genesis_circle_id=gensis_id,
@@ -195,6 +203,7 @@ class SendMessageHierarchyCircles(APIView):
 
                 # Use AWS Event Bridge to register event
                 event_payload: Dict[str, Any] = {
+                    "batch": batch_number,
                     "circle_room_ids": current_batch,
                     "subject": subject,
                     "sender": sender,
@@ -203,6 +212,7 @@ class SendMessageHierarchyCircles(APIView):
 
                 event_queue = AwsEventBridgeQueue()
                 event_queue.send_message_to_sqs(
+                    group_id=message_group_id,
                     message=event_payload
                 )
                 print(f"Batch {batch_number} Event successfully added to the queue.")
@@ -255,6 +265,7 @@ class SendMessageEventBatchViewSet(APIView):
             circle_room_ids: List[str] = detail.get("circle_room_ids", [])
             subject: str = detail.get("subject", "")
             sender: str = detail.get("sender", "")
+            batch_number: str = detail.get("batch", "")
             # TODO: use sender_jid from payload when needed
 
             # Create batch event payload
@@ -263,7 +274,7 @@ class SendMessageEventBatchViewSet(APIView):
                 "rooms": circle_room_ids,
                 "stanza": subject,
             }
-            print(f"3rd API batch: Initial room: {circle_room_ids[0]}, Last room: {circle_room_ids[-1]}")
+            print(f"3rd API batch {batch_number}: Initial room: {circle_room_ids[0]}, Last room: {circle_room_ids[-1]}")
 
             # Validate the input
             serializer = circle_serializers.BatchEventProcessSerializer(data=batch_event_payload)

@@ -61,12 +61,13 @@ class AwsEventBridgeQueue(EventQueue):
             logger.error("Failed to register event")
             raise core_exceptions.EventRegistrationFailed()
 
-    def send_message_to_sqs(self, message: Dict[str, any]) -> Dict[str, any]:
+    def send_message_to_sqs(self, message: Dict[str, any], group_id: str) -> Dict[str, any]:
         """
         Send a message to the SQS queue.
         """
         try:
             response = self.sqs_client.send_message(
+                MessageGroupId=group_id,
                 QueueUrl=self.queue_url,
                 MessageBody=json.dumps(message)
             )
