@@ -191,6 +191,7 @@ class SendMessageHierarchyCircles(APIView):
 
                 logger.info(f"Processing batch {batch_number}/{(total_circles // batch_size) + 1}")
                 print(f"Processing batch {batch_number}/{(total_circles // batch_size) + 1}")
+                print(f"2nd API Batch number: {batch_number}, Initial room: {circle_room_ids[0]}, Last room: {circle_room_ids[-1]}")
 
                 # Use AWS Event Bridge to register event
                 event_payload: Dict[str, Any] = {
@@ -262,6 +263,7 @@ class SendMessageEventBatchViewSet(APIView):
                 "rooms": circle_room_ids,
                 "stanza": subject,
             }
+            print(f"3rd API batch: Initial room: {circle_room_ids[0]}, Last room: {circle_room_ids[-1]}")
 
             # Validate the input
             serializer = circle_serializers.BatchEventProcessSerializer(data=batch_event_payload)
