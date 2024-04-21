@@ -121,8 +121,12 @@ class SendMessageHierarchyCircles(APIView):
                     field_value=department,
                 )
 
-            circles_query.distinct()
-            circles = await asyncio.to_thread(list, circles_query.values_list("room_id", flat=True))
+            circles_query = circles_query.order_by("level")
+            # Retrieve distinct room IDs
+            circles = await asyncio.to_thread(
+                list,
+                circles_query.distinct("room_id").values_list("room_id", flat=True)
+            )
             print(len(circles))
             # Convert UUID objects to strings
             circles = [str(circle) for circle in circles]
