@@ -363,7 +363,7 @@ class SendMessageHierarchyCircles(APIView):
 
             async with aiohttp.ClientSession() as session:
                 total_circles = len(circles)
-                batch_size = 1000  # Set your desired batch size here
+                batch_size = 600  # Set your desired batch size here
                 start_index = 0
                 batch_number = 0  # Initialize batch_number
 
