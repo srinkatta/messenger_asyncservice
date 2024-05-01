@@ -192,7 +192,7 @@ class SendMessageHierarchyCircles(APIView):
             )
             logger.info("calling fetch_circles")
             total_circles = len(circles)
-            batch_size = 600  # Set your desired batch size here
+            batch_size = 500  # Set your desired batch size here
             start_index = 0
             batch_number = 0  # Initialize batch_number
 
