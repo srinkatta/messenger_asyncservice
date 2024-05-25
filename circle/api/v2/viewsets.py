@@ -6,7 +6,7 @@ import time
 import uuid
 from typing import Any, Dict, List
 
-import aiohttp
+import requests
 from adrf.views import APIView
 from django.db.models import Q, QuerySet
 from django.http import JsonResponse
@@ -241,7 +241,7 @@ class SendMessageHierarchyCircles(APIView):
 class SendMessageEventBatchViewSet(APIView):
     permission_classes = [HasAPIKey]
 
-    async def post(self, request):
+    def post(self, request):
         try:
             start_time = time.time()
             print(f"Start time: {start_time} seconds")
@@ -258,7 +258,7 @@ class SendMessageEventBatchViewSet(APIView):
             # Validate the input
             serializer = circle_serializers.BatchEventProcessSerializer(data=batch_event_payload)
             serializer.is_valid(raise_exception=True)
-            await self.process_batch(
+            self.process_batch(
                 circle_ids=circle_ids,
                 subject=subject,
                 sender=sender,
@@ -271,18 +271,27 @@ class SendMessageEventBatchViewSet(APIView):
             logger.error(f"calling process_message: {e}")
             return JsonResponse({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-    async def process_batch(
+    def process_batch(
         self,
         circle_ids: List[int],
         subject: str,
         sender: str,
     ):
-        async with aiohttp.ClientSession() as session:
-            circles_query: QuerySet[Circle] = Circle.objects.filter(id__in=circle_ids)
-            circles = await asyncio.to_thread(list, circles_query)
-            tasks = []
+        circles: QuerySet[Circle] = Circle.objects.filter(id__in=circle_ids)
+        total_circles = len(circles)
+        batch_size = 100  # Set your desired batch size here
+        start_index = 0
+        batch_number = 0  # Initialize batch_number
 
-            for circle in circles:
+        while start_index < total_circles:
+            end_index = start_index + batch_size
+            current_batch = circles[start_index:end_index]
+            current_batch = list(set(current_batch))
+
+            logger.info(f"Processing batch {batch_number}/{(total_circles // batch_size) + 1}")
+            print(f"Processing batch {batch_number}/{(total_circles // batch_size) + 1}")
+
+            for circle in current_batch:
                 generate_id = self.generate_random_string()
                 circle_room_id = str(circle.room_id) + settings.CIRCLE_TO_ADDRESS
                 updated_keys = {"to": circle_room_id, "id": generate_id}
@@ -293,10 +302,8 @@ class SendMessageEventBatchViewSet(APIView):
                     "from": sender,
                     "to": circle_room_id,
                 }
-                tasks.append(self.send_message_to_circle(session, payload))
+                self.send_message_to_circle(payload)
                 logger.info("async tasks appending")
-
-            await asyncio.gather(*tasks)
 
     def generate_random_string(self):
         generated_uuid = uuid.uuid4()
@@ -304,24 +311,26 @@ class SendMessageEventBatchViewSet(APIView):
         uuid_32_characters = uuid_string[:32]
         return uuid_32_characters
 
-    async def send_message_to_circle(self, session, payload):
+    def send_message_to_circle(self, payload):
         url = "{}{}".format(settings.XMPP_SERVER_URL, "api/send_stanza/")
         try:
-            async with session.post(
+            response: requests.Response = requests.post(
                 url,
                 data=json.dumps(payload),
                 headers={
                     "content-type": "application/json",
                     "Authorization": settings.XMPP_AUTHORIZATION,
                 },
-            ) as response:
-                if response.status == 200:
-                    return await response.text()
-                else:
-                    print(
-                        f"Failed to send message to room {payload['to']}. Status code: {response.status}"
-                    )
-        except aiohttp.ClientError as e:
+            )
+            if response.status_code == 200:
+                return response.text
+            else:
+                print(
+                    f"Failed to send message to room {payload['to']}. Status code: {response.status_code}"
+                )
+                print(f"response: {response.text}")
+
+        except Exception as e:
             logger.error(f"Error sending message: {e}")
             print(f"Error sending message: {e}")
 
