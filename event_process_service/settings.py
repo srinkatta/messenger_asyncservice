@@ -10,10 +10,14 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.0/ref/settings/
 """
 
+import json
 import os
 from pathlib import Path
 
+import sentry_sdk
 from dotenv import load_dotenv
+
+from common.choices import EnvironmentChoices
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -29,6 +33,13 @@ SECRET_KEY = os.environ["SECRET_KEY"]
 DEBUG = os.environ["DEBUG"]
 
 ALLOWED_HOSTS = ["*"]
+
+# Swagger Auth
+ENVIRONMENT = os.environ.get("ENVIRONMENT", EnvironmentChoices.PRODUCTION.value)
+
+# Prevent SSRF
+ALLOWED_HOSTS_WHITELIST = list(json.loads(os.environ.get("ALLOWED_HOSTS_WHITELIST", "[]")))
+FORBIDDEN_HOSTS_BLACKLIST = list(json.loads(os.environ.get("FORBIDDEN_HOSTS_BLACKLIST", "[]")))
 
 
 # Application definition
@@ -216,3 +227,18 @@ LOGGING = {
 }
 
 FCM_API_KEY = os.environ["FCM_API_KEY"]
+
+# Secure Headers
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"
+SECURE_BROWSER_XSS_FILTER = True
+
+# Sentry settings
+IS_SENTRY_ENABLED = os.environ.get("IS_SENTRY_ENABLED", False)
+
+if IS_SENTRY_ENABLED:
+    SENTRY_DSN = os.environ.get("SENTRY_DSN", None)
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        enable_tracing=True,
+    )
