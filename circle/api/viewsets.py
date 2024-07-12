@@ -105,13 +105,6 @@ class SendMessageEvent(APIView):
             gensis_id = request.data.get("gensis_circle_id")
             subject = request.data.get("subject")
             level = request.data.get("level")
-            designation = request.data.get("designation")
-            university = request.data.get("university")
-            college = request.data.get("college")
-            stream = request.data.get("stream")
-            specialization = request.data.get("specialization")
-            program = request.data.get("program")
-            department = request.data.get("department")
             sender_jid = request.data.get("sender_jid")
 
             event_payload = {
@@ -122,14 +115,7 @@ class SendMessageEvent(APIView):
                 "gensis_id": gensis_id,
                 "subject": subject,
                 "level": level,
-                "designation": designation,
-                "university": university,
-                "college": college,
-                "stream": stream,
-                "specialization": specialization,
-                "program": program,
                 "sender_jid": sender_jid,
-                "department": department,
             }
             print(json.dumps(event_payload))
 
