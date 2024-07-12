@@ -29,13 +29,6 @@ class SendMessageHierarchyCircles(APIView):
         genesis_circle_id=None,
         level=None,
         circle_id=None,
-        designation=None,
-        university=None,
-        stream=None,
-        program=None,
-        specialization=None,
-        college=None,
-        department=None,
     ):
         print("Fetch Circles")
         try:
@@ -45,81 +38,12 @@ class SendMessageHierarchyCircles(APIView):
             if level == "all":
                 print("All")
                 circles_query = circles_query.filter(gensis_circle_id=genesis_circle_id)
-            elif level == "1":
-                circles_query = circles_query.filter(
-                    Q(gensis_circle_id=genesis_circle_id)
-                    & (~Q(university="") & Q(university__isnull=False))
-                )
-            elif level == "2":
-                circles_query = circles_query.filter(
-                    Q(gensis_circle_id=genesis_circle_id)
-                    & (~Q(stream="") & Q(stream__isnull=False))
-                )
-            elif level == "3":
-                circles_query = circles_query.filter(
-                    Q(gensis_circle_id=genesis_circle_id)
-                    & (~Q(college="") & Q(college__isnull=False))
-                )
-            elif level == "4":
-                circles_query = circles_query.filter(
-                    Q(gensis_circle_id=genesis_circle_id)
-                    & (~Q(department="") & Q(department__isnull=False))
-                )
-            elif level == "5":
-                circles_query = circles_query.filter(
-                    Q(gensis_circle_id=genesis_circle_id)
-                    & (~Q(program="") & Q(program__isnull=False))
-                )
-            elif level == "6":
-                circles_query = circles_query.filter(
-                    Q(gensis_circle_id=genesis_circle_id)
-                    & (~Q(specialization="") & Q(specialization__isnull=False))
-                )
-
-            # New filters
-            if designation:
-                circles_query = self.__filter_by_field(
-                    circles_query=circles_query,
-                    field_name="designation",
-                    field_value=designation,
-                )
-            if university:
-                circles_query = self.__filter_by_field(
-                    circles_query=circles_query,
-                    field_name="university",
-                    field_value=university,
-                )
-            if stream:
-                circles_query = self.__filter_by_field(
-                    circles_query=circles_query,
-                    field_name="stream",
-                    field_value=stream,
-                )
-
-            if program:
-                circles_query = self.__filter_by_field(
-                    circles_query=circles_query,
-                    field_name="program",
-                    field_value=program,
-                )
-            if specialization:
-                circles_query = self.__filter_by_field(
-                    circles_query=circles_query,
-                    field_name="specialization",
-                    field_value=specialization,
-                )
-            if college:
-                circles_query = self.__filter_by_field(
-                    circles_query=circles_query,
-                    field_name="college",
-                    field_value=college,
-                )
-            if department:
-                circles_query = self.__filter_by_field(
-                    circles_query=circles_query,
-                    field_name="department",
-                    field_value=department,
-                )
+            else:
+                level_int = int(level)
+                if level_int >= 1 and level_int <= 6:
+                    circles_query = circles_query.filter(
+                        Q(gensis_circle_id=genesis_circle_id) & Q(level__gte=level_int)
+                    )
 
             circles_query = circles_query.order_by("level").distinct()
             # Retrieve distinct room IDs
@@ -167,14 +91,7 @@ class SendMessageHierarchyCircles(APIView):
             circle_id = request.data.get("detail").get("circle_id")
             subject = request.data.get("detail").get("subject")
             subject = subject.replace('"', "'").replace('\\"', "'")
-            designation = request.data.get("detail").get("designation")
-            university = request.data.get("detail").get("university")
-            college = request.data.get("detail").get("college")
-            stream = request.data.get("detail").get("stream")
-            specialization = request.data.get("detail").get("specialization")
-            program = request.data.get("detail").get("program")
             sender_jid = request.data.get("detail").get("sender_jid")
-            department = request.data.get("detail").get("department")
 
             message_group_id = self.generate_random_string()
 
@@ -182,13 +99,6 @@ class SendMessageHierarchyCircles(APIView):
                 genesis_circle_id=gensis_id,
                 level=level,
                 circle_id=circle_id,
-                designation=designation,
-                university=university,
-                stream=stream,
-                college=college,
-                specialization=specialization,
-                program=program,
-                department=department,
             )
             logger.info("calling fetch_circles")
             total_circles = len(circles)
