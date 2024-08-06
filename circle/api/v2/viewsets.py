@@ -10,7 +10,7 @@ import aiohttp
 from adrf.views import APIView
 from django.db.models import Q, QuerySet
 from django.http import JsonResponse
-from rest_framework import status
+from rest_framework import permissions, status
 from rest_framework_api_key.permissions import HasAPIKey
 
 from circle.api.v2 import serializers as circle_serializers
@@ -330,3 +330,18 @@ class SendMessageEventBatchViewSet(APIView):
             pattern = f"{attribute}='([^']+)'"
             xml_string = re.sub(pattern, f"{attribute}='{new_value}'", xml_string)
         return xml_string
+
+
+class ExternalRequestView(APIView):
+    """
+    API View to handle external requests.
+    This API view allows external services to make requests to the APSCHE Messenger API.
+    """
+
+    permission_classes = (permissions.AllowAny,)
+
+    def post(self, request):
+        serializer = circle_serializers.ExternalRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        return JsonResponse({"success": "Request is allowed"}, status=status.HTTP_200_OK)
